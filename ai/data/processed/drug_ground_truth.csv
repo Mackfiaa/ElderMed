@@ -1,0 +1,6 @@
+filename,true_brand,true_variant,true_generic,is_combination,verified,notes
+panadol.png,panadol,extra,"acetaminophen;caffeine",True,True,Panadol Extra berdasarkan gambar dan referensi produk
+sanmol.png,sanmol,,,,False,Varian dan komposisi perlu diverifikasi
+paracetamol.png,,,acetaminophen,False,True,Nama generik paracetamol terbaca jelas
+decolgen.png,decolgen,,,,False,Varian dan komposisi perlu diverifikasi
+promag.png,promag,,,,False,Varian dan komposisi perlu diverifikasi

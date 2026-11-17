@@ -1,0 +1,6 @@
+filename,ocr_text,detected_brand,detected_variant,status,inference_time
+panadol.png,Panadol Paracetamol oCaffeine 10 Kaplet Extra,panadol,extra,needs_confirmation,0.236
+sanmol.png,SANMOL SAN SAI SANMOL Paraci Paracet Para Paracetamol PEMURUN PA PEREDA NYEI PENURUN PANA PEMURUN PENURUN PANAS; PEREDA MYERI tablet labl tablet SANBE 4 0 Isi: ANMOL Faracetamo tablet SANEE,sanmol,,ambiguous,1.342
+paracetamol.png,PARACETAMOL 500 mg 8 8 8 L,,,not_found,0.948
+decolgen.png,DECOLGEN DECOLGEN FLU Paracetamol 400 mg HCI BERSIM 42509,,,not_found,0.497
+promag.png,Isi 3 Blister @ 10 Tablet Kunyah OBAT SAKIT MAAG DAN KEMBUNG Mengurangi akibat asam lambung PROMAG Perih Mual TABLET KUNYAH Kembung Nyeri Ulu Hati ANTACID Hydrotalcite Magnesium Hydroxide Simethicone Rasa Mirt Segar Kalbe,,,not_found,0.979
