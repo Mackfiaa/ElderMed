@@ -1,0 +1,5 @@
+brand,variant,ingredient_name,strength_mg,source_url,verified
+panadol,regular,acetaminophen,500,,False
+panadol,extra,acetaminophen,500,,False
+panadol,extra,caffeine,65,,False
+sanmol,500 effervescent,acetaminophen,500,,False
