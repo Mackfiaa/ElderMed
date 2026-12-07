@@ -8,7 +8,9 @@ abstract final class AppRoutes {
 
   // Role-scoped home routes
   static const String elderlyHome = '/elderly';
+  static const String elderlySchedule = '/elderly/schedule';
   static const String familyHome = '/family';
+  static const String familySchedule = '/family/schedule';
   static const String doctorHome = '/doctor';
   static const String adminHome = '/admin';
 
@@ -16,7 +18,6 @@ abstract final class AppRoutes {
   static const String scanMedicine = '/scan';
   static const String manualCatalog = '/scan/catalog';
   static const String drugResult = '/scan/result';
-  static const String manualScheduleForm = '/schedule/manual';
   static const String partnerHospitals = '/hospitals';
   static const String notifications = '/notifications';
   static const String qrLinkScanner = '/qr-link-scanner';

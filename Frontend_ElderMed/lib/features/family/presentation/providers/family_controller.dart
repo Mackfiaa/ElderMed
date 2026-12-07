@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/schedule_slots.dart';
 import '../../../../data/providers/repository_providers.dart';
 import '../../../../domain/enums/clinical_enums.dart';
 import '../../../../domain/models/models.dart';
@@ -22,16 +23,26 @@ class LinkedParentSummary {
   String get patientId => link.patientId;
   String get patientName => link.patientName ?? 'Orang Tua';
 
+  List<Schedule> get doctorSchedules =>
+      schedules.where(isDoctorSchedule).toList();
+
   List<DoseOccurrence> get todayOccurrences =>
       [...patientDay]..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
-  int get completedToday =>
-      todayOccurrences.where((o) => o.status == DoseStatus.onTime).length;
+  List<DoseOccurrence> get doctorTodayOccurrences => todayOccurrences
+      .where((o) => o.source == ScheduleSource.doctor)
+      .toList();
 
-  int get totalToday => todayOccurrences.length;
+  List<DailyDoseItem> get dailyDoseItems =>
+      buildDailyDoseItems(doctorSchedules, doctorTodayOccurrences);
+
+  int get completedToday =>
+      dailyDoseItems.where((i) => i.status == DoseStatus.onTime).length;
+
+  int get totalToday => dailyDoseItems.length;
 
   int get missedToday =>
-      todayOccurrences.where((o) => o.status == DoseStatus.missed).length;
+      dailyDoseItems.where((i) => i.status == DoseStatus.missed).length;
 }
 
 class FamilyDashboardState {

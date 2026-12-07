@@ -110,6 +110,9 @@ void main() {
 
       expect(find.text('ElderMed'), findsOneWidget);
       expect(find.text('Demo Login Cepat'), findsOneWidget);
+      expect(find.text('Scan 1 Kemasan'), findsNothing);
+      expect(find.text('Suara TTS'), findsNothing);
+      expect(find.text('Pengingat 15 Menit'), findsNothing);
 
       final registerBtn = find.text('Daftar Akun Baru');
       await tester.ensureVisible(registerBtn);
@@ -173,8 +176,35 @@ void main() {
 
         expect(find.text('Profil Orang Tua'), findsOneWidget);
         expect(find.text('894-201'), findsOneWidget);
-        expect(find.text('Resep Dokter'), findsWidgets);
-        expect(find.text('Jadwal Mandiri'), findsWidgets);
+        expect(find.textContaining('Resep Dokter'), findsWidgets);
+        expect(find.text('Pagi'), findsOneWidget);
+        expect(find.text('Siang'), findsOneWidget);
+        expect(find.text('Malam'), findsOneWidget);
+        expect(find.textContaining('Pengingat 15 menit'), findsWidgets);
+        expect(find.widgetWithText(ElevatedButton, 'Sudah Diminum'), findsWidgets);
+        expect(find.byKey(const Key('elderly_menu_schedule')), findsOneWidget);
+        expect(find.text('Jadwal Obat'), findsOneWidget);
+        expect(find.text('Jadwal Mandiri'), findsNothing);
+        expect(find.text('Tambah Jadwal Mandiri'), findsNothing);
+        expect(find.byType(FloatingActionButton), findsNothing);
+
+        await tester.tap(find.byKey(const Key('elderly_menu_schedule')));
+        await tester.pumpAndSettle();
+        expect(find.text('Jadwal Minum Obat'), findsOneWidget);
+        expect(find.text('Pagi'), findsOneWidget);
+        expect(find.text('Siang'), findsOneWidget);
+        expect(find.text('Malam'), findsOneWidget);
+        expect(find.byType(FloatingActionButton), findsNothing);
+
+        final confirmScheduleBtn =
+            find.widgetWithText(ElevatedButton, 'Sudah Diminum').first;
+        await tester.ensureVisible(confirmScheduleBtn);
+        await tester.tap(confirmScheduleBtn);
+        await tester.pumpAndSettle();
+        expect(find.text('Sudah Diminum'), findsWidgets);
+
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pumpAndSettle();
 
         final qrButton = find.byKey(const Key('show_qr_button'));
         await tester.ensureVisible(qrButton);
@@ -341,6 +371,24 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Halo, Raka Pratama'), findsOneWidget);
+        expect(find.byKey(const Key('family_menu_schedule')), findsOneWidget);
+        expect(find.text('Sudah Diminum'), findsWidgets);
+        expect(find.text('Belum Diminum'), findsWidgets);
+        expect(find.text('Tambah Jadwal Mandiri Orang Tua'), findsNothing);
+        expect(find.byType(FloatingActionButton), findsNothing);
+
+        await tester.tap(find.byKey(const Key('family_menu_schedule')));
+        await tester.pumpAndSettle();
+        expect(find.text('Jadwal Obat Orang Tua'), findsOneWidget);
+        expect(find.text('Pagi'), findsOneWidget);
+        expect(find.text('Siang'), findsOneWidget);
+        expect(find.text('Malam'), findsOneWidget);
+        expect(find.text('Sudah Diminum'), findsWidgets);
+        expect(find.text('Belum Diminum'), findsWidgets);
+        expect(find.byType(FloatingActionButton), findsNothing);
+
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pumpAndSettle();
 
         await tester.enterText(
           find.byKey(const Key('link_code_input_field')),

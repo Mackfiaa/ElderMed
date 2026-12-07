@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/schedule_slots.dart';
 import '../../../../data/providers/repository_providers.dart';
 import '../../../../domain/enums/clinical_enums.dart';
 import '../../../../domain/models/models.dart';
@@ -27,12 +28,16 @@ class ElderlyDashboardState {
   final List<DoseOccurrence>? patientDay;
   final List<PartnerHospital> hospitals;
 
-  /// Allows easy 1-tap toggle on Demo Account to inspect Empty State vs Active State.
-  /// Newly registered Orang Tua accounts naturally have `schedules.isEmpty` -> Empty State.
   final bool previewEmptyState;
   final int activeTabIndex;
 
-  bool get isEmptyState => previewEmptyState || schedules.isEmpty;
+  List<Schedule> get doctorSchedules =>
+      schedules.where(isDoctorSchedule).toList();
+
+  List<DailyDoseItem> get dailyDoseItems =>
+      buildDailyDoseItems(doctorSchedules, doctorTodayOccurrences);
+
+  bool get isEmptyState => previewEmptyState || dailyDoseItems.isEmpty;
 
   List<DoseOccurrence> get todayOccurrences {
     if (patientDay != null) {
@@ -50,9 +55,12 @@ class ElderlyDashboardState {
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
   }
 
-  /// Next actionable occurrence for the 15-minute Reminder screen.
+  List<DoseOccurrence> get doctorTodayOccurrences => todayOccurrences
+      .where((o) => o.source == ScheduleSource.doctor)
+      .toList();
+
   DoseOccurrence? get nextActionableOccurrence {
-    final today = todayOccurrences;
+    final today = doctorTodayOccurrences;
     final dueList = today.where((o) => o.status == DoseStatus.due).toList();
     if (dueList.isNotEmpty) return dueList.first;
     final upcomingList = today
@@ -107,6 +115,9 @@ class ElderlyController extends Notifier<ElderlyDashboardState> {
 
   void setTabIndex(int index) {
     state = state.copyWith(activeTabIndex: index);
+    if (index == 0 || index == 2 || index == 3) {
+      Future<void>.microtask(() => loadAll(_patientId));
+    }
   }
 
   void toggleEmptyStatePreview() {
@@ -210,61 +221,6 @@ class ElderlyController extends Notifier<ElderlyDashboardState> {
         );
   }
 
-  Future<void> saveManualSchedule({
-    String? existingScheduleId,
-    required String drugId,
-    required String drugName,
-    String? drugStrength,
-    required String dose,
-    required MealRule mealRule,
-    required List<String> localTimes,
-    String? notes,
-  }) async {
-    final scheduleRepo = ref.read(scheduleRepositoryProvider);
-    final scheduleId =
-        existingScheduleId ??
-        'sch-manual-${DateTime.now().millisecondsSinceEpoch}';
-
-    final times = <ScheduleTime>[
-      for (var i = 0; i < localTimes.length; i++)
-        ScheduleTime(
-          id: 'st-$scheduleId-$i',
-          scheduleId: scheduleId,
-          localTime: localTimes[i],
-        ),
-    ];
-
-    final schedule = Schedule(
-      id: scheduleId,
-      patientId: _patientId,
-      drugId: drugId,
-      drugName: drugName,
-      drugStrength: drugStrength,
-      source: ScheduleSource.manual,
-      dose: dose,
-      mealRule: mealRule,
-      notes: notes,
-      startDate: DateTime.now(),
-      times: times,
-    );
-
-    if (existingScheduleId != null) {
-      await scheduleRepo.updateSchedule(schedule);
-    } else {
-      await scheduleRepo.createSchedule(schedule);
-    }
-
-    state = state.copyWith(previewEmptyState: false);
-    await loadAll(_patientId);
-  }
-
-  Future<void> deleteManualSchedule(String scheduleId) async {
-    final scheduleRepo = ref.read(scheduleRepositoryProvider);
-    await scheduleRepo.deleteManualSchedule(scheduleId);
-    await loadAll(_patientId);
-  }
-
-  /// Idempotent `ON TIME` confirmation for the 15-minute alarm screen.
   Future<DoseOccurrence> confirmDoseOnTime(DoseOccurrence occurrence) async {
     final scheduleRepo = ref.read(scheduleRepositoryProvider);
     final now = DateTime.now();

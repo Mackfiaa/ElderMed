@@ -46,17 +46,19 @@ class DoseOccurrence {
   factory DoseOccurrence.fromJson(Map<String, dynamic> json) {
     final due =
         DateTime.tryParse(json['due_at'] as String? ?? '') ?? DateTime.now();
+    final deadline =
+        DateTime.tryParse(json['deadline_at'] as String? ?? '') ??
+        due.add(const Duration(minutes: 15));
+    final taken = json['taken_at'] != null
+        ? DateTime.tryParse(json['taken_at'] as String)
+        : null;
     return DoseOccurrence(
       id: json['id'] as String? ?? '',
       scheduleId: json['schedule_id'] as String? ?? '',
       dueAt: due.toLocal(),
-      deadlineAt:
-          DateTime.tryParse(json['deadline_at'] as String? ?? '') ??
-          due.add(const Duration(minutes: 15)),
+      deadlineAt: deadline.toLocal(),
       status: DoseStatus.fromApiValue(json['status'] as String? ?? 'UPCOMING'),
-      takenAt: json['taken_at'] != null
-          ? DateTime.tryParse(json['taken_at'] as String)
-          : null,
+      takenAt: taken?.toLocal(),
       uniqueKey: json['unique_key'] as String? ?? '',
       patientId: json['patient_id'] as String?,
       drugId: json['drug_id'] as String?,

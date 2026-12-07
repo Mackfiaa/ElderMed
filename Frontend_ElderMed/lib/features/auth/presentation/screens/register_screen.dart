@@ -194,7 +194,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const ElderMedLogo(size: 46, onDarkHeader: true),
+                const ElderMedLogo(size: 46),
               ],
             ),
           ),

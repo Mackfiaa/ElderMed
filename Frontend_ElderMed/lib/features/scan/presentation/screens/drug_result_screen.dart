@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/tts_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -440,31 +439,13 @@ class _DrugResultScreenState extends ConsumerState<DrugResultScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  // 4. Short Medical Disclaimer
                   const MedicalDisclaimerBanner(),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // 5. Primary & Repeat Single-Pack Actions
-                  ElderMedButton(
-                    label: 'Tambahkan ke Jadwal',
-                    icon: Icons.calendar_today_rounded,
-                    height: AppSpacing.elderlyButtonHeight,
-                    onPressed: () {
-                      context.push(
-                        AppRoutes.manualScheduleForm,
-                        extra: {
-                          'prefillDrug': drug,
-                          'targetPatientId': widget.result.patientId,
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
                   ElderMedButton(
                     label: 'Scan Obat Lain',
                     icon: Icons.qr_code_scanner_rounded,
-                    variant: ElderMedButtonVariant.outline,
-                    height: AppSpacing.buttonHeight,
+                    height: AppSpacing.elderlyButtonHeight,
                     onPressed: () {
                       ref.read(scanControllerProvider.notifier).resetSession();
                       context.pop();

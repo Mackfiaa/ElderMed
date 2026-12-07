@@ -16,8 +16,9 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/terms_privacy_screen.dart';
 import '../../features/doctor/presentation/screens/doctor_notifications_screen.dart';
 import '../../features/doctor/presentation/screens/doctor_shell_screen.dart';
+import '../../features/elderly/presentation/screens/elderly_schedule_screen.dart';
 import '../../features/elderly/presentation/screens/elderly_shell_screen.dart';
-import '../../features/elderly/presentation/screens/manual_schedule_screen.dart';
+import '../../features/family/presentation/screens/family_schedule_screen.dart';
 import '../../features/family/presentation/screens/family_shell_screen.dart';
 import '../../features/hospitals/presentation/screens/partner_hospitals_screen.dart';
 import '../../features/linking/presentation/screens/qr_link_scanner_screen.dart';
@@ -129,9 +130,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ElderlyShellScreen(),
       ),
       GoRoute(
+        path: AppRoutes.elderlySchedule,
+        name: 'elderlySchedule',
+        builder: (context, state) => const ElderlyScheduleScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.familyHome,
         name: 'familyHome',
         builder: (context, state) => const FamilyShellScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.familySchedule,
+        name: 'familySchedule',
+        builder: (context, state) => const FamilyScheduleScreen(),
       ),
       GoRoute(
         path: AppRoutes.doctorHome,
@@ -168,28 +179,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return DrugResultScreen(result: result);
         },
       ),
-      // Reusable Manual Schedule Form (Orang Tua & Anak)
-      GoRoute(
-        path: AppRoutes.manualScheduleForm,
-        name: 'manualScheduleForm',
-        builder: (context, state) {
-          final extra = state.extra;
-          Drug? prefillDrug;
-          Schedule? existingSchedule;
-          String? targetPatientId;
-          if (extra is Map<String, dynamic>) {
-            prefillDrug = extra['prefillDrug'] as Drug?;
-            existingSchedule = extra['existingSchedule'] as Schedule?;
-            targetPatientId = extra['targetPatientId'] as String?;
-          }
-          return ManualScheduleScreen(
-            prefillDrug: prefillDrug,
-            existingSchedule: existingSchedule,
-            targetPatientId: targetPatientId,
-          );
-        },
-      ),
-      // Reusable Single-Use QR Link Scanner (Anak & Dokter)
       GoRoute(
         path: AppRoutes.qrLinkScanner,
         name: 'qrLinkScanner',

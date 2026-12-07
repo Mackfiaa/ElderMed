@@ -174,14 +174,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ElderMedHeader(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
+                AppSpacing.md,
                 AppSpacing.lg,
                 AppSpacing.lg,
-                AppSpacing.xl,
               ),
               child: Column(
                 children: [
-                  const ElderMedLogo(size: 84, onDarkHeader: true),
-                  const SizedBox(height: AppSpacing.md),
+                  const ElderMedLogo(size: 80),
+                  const SizedBox(height: 12),
                   const Text(
                     'ElderMed',
                     style: TextStyle(
@@ -191,7 +191,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     'Pendamping Jadwal & Informasi Obat Lansia',
                     textAlign: TextAlign.center,
@@ -200,26 +200,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       fontWeight: FontWeight.w500,
                       color: Colors.white.withValues(alpha: 0.92),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: const [
-                      _HeaderFeatureChip(
-                        icon: Icons.document_scanner_outlined,
-                        label: 'Scan 1 Kemasan',
-                      ),
-                      _HeaderFeatureChip(
-                        icon: Icons.volume_up_outlined,
-                        label: 'Suara TTS',
-                      ),
-                      _HeaderFeatureChip(
-                        icon: Icons.notifications_active_outlined,
-                        label: 'Pengingat 15 Menit',
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -456,40 +436,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _HeaderFeatureChip extends StatelessWidget {
-  const _HeaderFeatureChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: Colors.white),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-        ],
       ),
     );
   }

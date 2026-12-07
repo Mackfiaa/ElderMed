@@ -207,7 +207,7 @@ class MockScheduleRepository implements ScheduleRepository {
       drugName: 'Neurobion (Vitamin B Complex)',
       dose: '1 tablet',
       mealRule: MealRule.afterMeal,
-      source: ScheduleSource.manual,
+      source: ScheduleSource.doctor,
       dueAt: now,
       deadlineAt: now.add(const Duration(minutes: 15)),
       status: DoseStatus.due,

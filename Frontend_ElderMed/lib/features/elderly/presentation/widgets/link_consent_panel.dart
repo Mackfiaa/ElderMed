@@ -21,7 +21,6 @@ class LinkConsentPanel extends ConsumerWidget {
       PatientLink link,
       ConsentStatus status, {
       bool? scan,
-      bool? schedules,
     }) async {
       try {
         await ref
@@ -30,7 +29,6 @@ class LinkConsentPanel extends ConsumerWidget {
               linkId: link.id,
               status: status,
               canScan: scan,
-              canManageSchedules: schedules,
             );
         if (context.mounted) ref.invalidate(provider);
       } catch (e) {
@@ -79,25 +77,13 @@ class LinkConsentPanel extends ConsumerWidget {
                           ],
                         )
                       else ...[
-                        if (link.linkedRole == UserRole.anak) ...[
+                        if (link.linkedRole == UserRole.anak)
                           SwitchListTile(
                             title: const Text('Izinkan scan obat'),
                             value: link.canScan,
                             onChanged: (v) =>
                                 decide(link, ConsentStatus.active, scan: v),
                           ),
-                          SwitchListTile(
-                            title: const Text(
-                              'Izinkan mengelola jadwal mandiri',
-                            ),
-                            value: link.canManageSchedules,
-                            onChanged: (v) => decide(
-                              link,
-                              ConsentStatus.active,
-                              schedules: v,
-                            ),
-                          ),
-                        ],
                         TextButton(
                           onPressed: () => decide(link, ConsentStatus.revoked),
                           child: const Text('Cabut tautan'),

@@ -90,7 +90,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const ElderMedLogo(size: 50, onDarkHeader: true),
+                  const ElderMedLogo(size: 50),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

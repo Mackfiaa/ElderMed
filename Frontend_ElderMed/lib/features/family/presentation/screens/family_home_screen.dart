@@ -1,5 +1,3 @@
-import '../../../../data/providers/repository_providers.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,19 +6,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/schedule_slots.dart';
 import '../../../../core/widgets/clinical_status_badge.dart';
 import '../../../../core/widgets/eldermed_button.dart';
 import '../../../../core/widgets/eldermed_header.dart';
 import '../../../../core/widgets/eldermed_logo.dart';
+import '../../../../data/providers/repository_providers.dart';
 import '../../../../domain/enums/clinical_enums.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../linking/presentation/widgets/connect_patient_card.dart';
 import '../../../notifications/presentation/providers/notification_controller.dart';
 import '../providers/family_controller.dart';
 
-/// Role Anak Home Screen (10_Anak_Beranda).
-/// - Single-use 6-Digit Code & QR scanner linking
-/// - Connected Parents list with real-time daily schedule & adherence summary
 class FamilyHomeScreen extends ConsumerWidget {
   const FamilyHomeScreen({super.key});
 
@@ -42,12 +39,12 @@ class FamilyHomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Pengaturan Akun Anak / Keluarga',
+                  'Pengaturan Akun',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 ElderMedButton(
-                  label: 'Syarat, Privasi (UU PDP) & Disclaimer',
+                  label: 'Syarat, Privasi & Disclaimer',
                   icon: Icons.policy_outlined,
                   variant: ElderMedButtonVariant.outline,
                   onPressed: () {
@@ -78,6 +75,7 @@ class FamilyHomeScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).user;
     final state = ref.watch(familyControllerProvider);
     final notifState = ref.watch(notificationControllerProvider);
+    final offlineDemo = ref.watch(offlineDemoProvider);
     final controller = ref.read(familyControllerProvider.notifier);
 
     return RefreshIndicator(
@@ -100,7 +98,7 @@ class FamilyHomeScreen extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const ElderMedLogo(size: 50, onDarkHeader: true),
+                  const ElderMedLogo(size: 50),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -133,7 +131,7 @@ class FamilyHomeScreen extends ConsumerWidget {
                     children: [
                       IconButton(
                         key: const Key('family_notification_bell'),
-                        tooltip: 'Notifikasi Anak',
+                        tooltip: 'Notifikasi',
                         constraints: const BoxConstraints(
                           minWidth: AppSpacing.minTouchTarget,
                           minHeight: AppSpacing.minTouchTarget,
@@ -208,7 +206,6 @@ class FamilyHomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. Connect Parent Card (Single-use 6-Digit Code + QR Scanner)
                   ConnectPatientCard(
                     title: 'Hubungkan Akun Orang Tua',
                     buttonLabel: 'Hubungkan Orang Tua',
@@ -219,12 +216,12 @@ class FamilyHomeScreen extends ConsumerWidget {
                           ..clearSnackBars()
                           ..showSnackBar(
                             SnackBar(
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                               backgroundColor: AppColors.safeAccent,
                               content: Text(
                                 ref.read(offlineDemoProvider)
-                                    ? 'Akun Orang Tua berhasil terhubung! Kode/QR sekali pakai kini otomatis hangus.'
-                                    : 'Permintaan tautan menunggu persetujuan pasien.',
+                                    ? 'Akun Orang Tua berhasil terhubung. Kode sekali pakai kini otomatis hangus.'
+                                    : 'Permintaan tautan dikirim dan menunggu persetujuan.',
                               ),
                             ),
                           );
@@ -232,27 +229,53 @@ class FamilyHomeScreen extends ConsumerWidget {
                       return error;
                     },
                   ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  Row(
+                    children: [
+                      _FamilyMenuTile(
+                        key: const Key('family_menu_schedule'),
+                        icon: Icons.calendar_today_rounded,
+                        label: 'Jadwal Obat',
+                        onTap: () => context.push(AppRoutes.familySchedule),
+                      ),
+                      const SizedBox(width: 8),
+                      _FamilyMenuTile(
+                        icon: Icons.qr_code_scanner_rounded,
+                        label: 'Scan Obat',
+                        onTap: () => controller.setTabIndex(1),
+                      ),
+                      const SizedBox(width: 8),
+                      _FamilyMenuTile(
+                        icon: Icons.history_rounded,
+                        label: 'Riwayat',
+                        onTap: () => controller.setTabIndex(2),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // 2. Connected Parents Section Header
                   Row(
                     children: [
                       Expanded(
                         child: Text(
-                          'Daftar Orang Tua Terhubung',
+                          'Pantauan Jadwal Orang Tua',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
-                      ClinicalStatusBadge(
-                        label: '${state.parents.length} Terhubung',
-                        tone: ClinicalTone.info,
-                        compact: true,
+                      Text(
+                        '${state.parents.length} terhubung',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
 
-                  if (state.isLoading)
+                  if (state.isLoading && state.parents.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(32),
                       child: Center(child: CircularProgressIndicator()),
@@ -269,12 +292,6 @@ class FamilyHomeScreen extends ConsumerWidget {
                       ),
                       child: const Column(
                         children: [
-                          Icon(
-                            Icons.family_restroom_rounded,
-                            size: 52,
-                            color: AppColors.primary,
-                          ),
-                          SizedBox(height: 10),
                           Text(
                             'Belum Ada Orang Tua Terhubung',
                             style: TextStyle(
@@ -283,12 +300,12 @@ class FamilyHomeScreen extends ConsumerWidget {
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          SizedBox(height: 6),
                           Text(
-                            'Masukkan kode 6 digit atau pindai QR sekali pakai milik Orang Tua di atas untuk mulai memantau jadwal minum obat.',
+                            'Masukkan kode 6 digit atau pindai QR milik Orang Tua di atas untuk memantau jadwal obat harian dari dokter.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 14.5,
                               height: 1.45,
                               color: AppColors.textSecondary,
                             ),
@@ -300,92 +317,22 @@ class FamilyHomeScreen extends ConsumerWidget {
                     ...state.parents.map(
                       (parent) => _LinkedParentCard(
                         summary: parent,
+                        onOpenSchedule: () {
+                          controller.selectParent(parent.patientId);
+                          context.push(AppRoutes.familySchedule);
+                        },
                         onOpenHistory: () {
                           controller.selectParent(parent.patientId);
                           controller.setTabIndex(2);
                         },
-                        onScanForParent:
-                            !ref.watch(offlineDemoProvider) &&
-                                !parent.link.canScan
+                        onScanForParent: !offlineDemo && !parent.link.canScan
                             ? null
                             : () {
                                 controller.selectParent(parent.patientId);
                                 controller.setTabIndex(1);
                               },
-                        onAddManualSchedule:
-                            !ref.watch(offlineDemoProvider) &&
-                                !parent.link.canManageSchedules
-                            ? null
-                            : () {
-                                context.push(
-                                  AppRoutes.manualScheduleForm,
-                                  extra: {'targetPatientId': parent.patientId},
-                                );
-                              },
                       ),
                     ),
-
-                  const SizedBox(height: AppSpacing.sm),
-
-                  // 3. Quick Scan Card (matches Figma 10_Anak_Beranda footer)
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.softBlueBg,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                      border: Border.all(color: AppColors.primaryBorder),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.qr_code_scanner_rounded,
-                            color: AppColors.primary,
-                            size: 26,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Scan Kemasan Obat Orang Tua',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'Cek manfaat, efek samping & interaksi obat aktif',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          onPressed: () => controller.setTabIndex(1),
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(74, 46),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                          ),
-                          child: const Text('Scan'),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -396,24 +343,75 @@ class FamilyHomeScreen extends ConsumerWidget {
   }
 }
 
-class _LinkedParentCard extends StatelessWidget {
-  const _LinkedParentCard({
-    required this.summary,
-    required this.onOpenHistory,
-    required this.onScanForParent,
-    required this.onAddManualSchedule,
+class _FamilyMenuTile extends StatelessWidget {
+  const _FamilyMenuTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
   });
 
-  final LinkedParentSummary summary;
-  final VoidCallback onOpenHistory;
-  final VoidCallback? onScanForParent;
-  final VoidCallback? onAddManualSchedule;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final today = summary.todayOccurrences;
-    final allDone =
-        summary.totalToday > 0 && summary.completedToday == summary.totalToday;
+    return Expanded(
+      child: Material(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: AppColors.primaryDark, size: 22),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkedParentCard extends StatelessWidget {
+  const _LinkedParentCard({
+    required this.summary,
+    required this.onOpenSchedule,
+    required this.onOpenHistory,
+    required this.onScanForParent,
+  });
+
+  final LinkedParentSummary summary;
+  final VoidCallback onOpenSchedule;
+  final VoidCallback onOpenHistory;
+  final VoidCallback? onScanForParent;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = summary.dailyDoseItems;
+    final total = items.length;
+    final allDone = total > 0 && summary.completedToday == total;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -429,14 +427,14 @@ class _LinkedParentCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 24,
+                radius: 22,
                 backgroundColor: AppColors.softBlueBg,
                 child: Text(
                   summary.patientName.isNotEmpty
                       ? summary.patientName.substring(0, 1)
                       : 'O',
                   style: const TextStyle(
-                    fontSize: 19,
+                    fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: AppColors.primaryDark,
                   ),
@@ -451,13 +449,13 @@ class _LinkedParentCard extends StatelessWidget {
                       summary.patientName,
                       style: const TextStyle(
                         fontSize: 17,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${summary.link.relation} • ${summary.schedules.length} jadwal aktif',
+                      '${summary.link.relation} • Jadwal dari dokter',
                       style: const TextStyle(
                         fontSize: 13.5,
                         color: AppColors.textSecondary,
@@ -468,23 +466,18 @@ class _LinkedParentCard extends StatelessWidget {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                  horizontal: 10,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
                   color: allDone ? AppColors.safeBg : AppColors.softBlueBg,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: allDone
-                        ? AppColors.safeAccent.withValues(alpha: 0.35)
-                        : AppColors.primaryBorder,
-                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  '${summary.completedToday}/${summary.totalToday}',
+                  '${summary.completedToday}/$total',
                   style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                     color: allDone ? AppColors.safeText : AppColors.primaryDark,
                   ),
                 ),
@@ -492,119 +485,40 @@ class _LinkedParentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.divider),
 
-          // Today's real-time synchronized schedule pills (Doctor read-only vs Manual)
-          if (today.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.scaffoldBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Text(
-                'Belum ada jadwal minum obat hari ini.',
+          if (items.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Text(
+                'Belum ada jadwal minum obat dari dokter hari ini.',
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
               ),
             )
           else
-            ...today.map((occ) {
-              final (tone, statusLabel) = switch (occ.status) {
-                DoseStatus.onTime => (ClinicalTone.safe, 'ON TIME'),
-                DoseStatus.missed => (ClinicalTone.danger, 'MISSED'),
-                DoseStatus.due => (ClinicalTone.caution, 'Waktunya'),
-                DoseStatus.upcoming => (ClinicalTone.unknown, 'Nanti'),
-              };
-              final isDoctor = occ.source == ScheduleSource.doctor;
+            for (var i = 0; i < items.length; i++) ...[
+              _buildDoseRow(items[i]),
+              if (i < items.length - 1)
+                const Divider(height: 1, color: AppColors.divider),
+            ],
 
-              return Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.scaffoldBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      DateFormat('HH:mm').format(occ.dueAt),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            occ.drugName ?? 'Obat',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              if (isDoctor)
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 4),
-                                  child: Icon(
-                                    Icons.lock_outline_rounded,
-                                    size: 12,
-                                    color: AppColors.primaryDark,
-                                  ),
-                                ),
-                              Flexible(
-                                child: Text(
-                                  isDoctor
-                                      ? 'Resep Dokter (Read-only)'
-                                      : 'Jadwal Mandiri',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ClinicalStatusBadge(
-                      label: statusLabel,
-                      tone: tone,
-                      compact: true,
-                    ),
-                  ],
-                ),
-              );
-            }),
-
+          const SizedBox(height: 12),
+          ElderMedButton(
+            label: 'Lihat Jadwal Obat',
+            variant: ElderMedButtonVariant.secondary,
+            height: 46,
+            onPressed: onOpenSchedule,
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: ElderMedButton(
                   label: 'Riwayat',
-                  icon: Icons.history_rounded,
-                  variant: ElderMedButtonVariant.secondary,
+                  variant: ElderMedButtonVariant.outline,
                   height: 46,
                   onPressed: onOpenHistory,
                 ),
@@ -613,7 +527,6 @@ class _LinkedParentCard extends StatelessWidget {
               Expanded(
                 child: ElderMedButton(
                   label: 'Scan Obat',
-                  icon: Icons.qr_code_scanner_rounded,
                   variant: ElderMedButtonVariant.primary,
                   height: 46,
                   onPressed: onScanForParent,
@@ -621,13 +534,91 @@ class _LinkedParentCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Center(
-            child: TextButton.icon(
-              onPressed: onAddManualSchedule,
-              icon: const Icon(Icons.add_alarm_rounded, size: 17),
-              label: const Text('Tambah Jadwal Mandiri Orang Tua'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDoseRow(DailyDoseItem item) {
+    final occ = item.occurrence;
+    final (label, tone) = switch (item.status) {
+      DoseStatus.onTime => ('Sudah Diminum', ClinicalTone.safe),
+      DoseStatus.missed => ('Terlewat', ClinicalTone.danger),
+      DoseStatus.due => ('Belum Diminum', ClinicalTone.caution),
+      DoseStatus.upcoming => ('Belum Diminum', ClinicalTone.unknown),
+    };
+    final takenText = item.status == DoseStatus.onTime && occ?.takenAt != null
+        ? 'Diminum ${DateFormat('HH:mm').format(occ!.takenAt!)} WIB'
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 52,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.time,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                Text(
+                  item.period,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.drugName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${item.dose} • ${item.mealRule.label}',
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (takenText != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    takenText,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.safeText,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ClinicalStatusBadge(
+            label: label,
+            tone: tone,
+            compact: true,
           ),
         ],
       ),

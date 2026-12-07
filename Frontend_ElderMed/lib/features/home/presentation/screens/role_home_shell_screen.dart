@@ -106,7 +106,7 @@ class RoleHomeShellScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const ElderMedLogo(size: 52, onDarkHeader: true),
+                      const ElderMedLogo(size: 52),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

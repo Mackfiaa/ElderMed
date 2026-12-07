@@ -294,7 +294,7 @@ class _ElderlyReminderScreenState extends ConsumerState<ElderlyReminderScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Tambahkan jadwal obat untuk melihat pengingat.',
+                          'Jadwal pengingat akan muncul setelah dokter mengatur resep obat Anda.',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),

@@ -116,6 +116,16 @@ class _DoctorScheduleScreenState extends ConsumerState<DoctorScheduleScreen> {
             ),
           ),
         );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.dangerAccent,
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

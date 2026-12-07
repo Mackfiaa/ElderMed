@@ -95,7 +95,7 @@ class _TermsPrivacyScreenState extends ConsumerState<TermsPrivacyScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const ElderMedLogo(size: 46, onDarkHeader: true),
+                const ElderMedLogo(size: 46),
               ],
             ),
           ),
@@ -168,9 +168,9 @@ class _TermsPrivacyScreenState extends ConsumerState<TermsPrivacyScreen> {
                             'Pemindaian kamera hanya memindai 1 kemasan obat per sesi. Pengguna wajib memeriksa dan mengonfirmasi nama obat, bahan aktif, dan kekuatan sediaan sebelum pemeriksaan interaksi.',
                       ),
                       _LegalPoint(
-                        heading: 'Pemisahan Resep Dokter & Jadwal Mandiri',
+                        heading: 'Pengaturan Jadwal oleh Dokter',
                         detail:
-                            'Jadwal yang disusun oleh Dokter terverifikasi bersifat hanya-baca (read-only) bagi Orang Tua dan Anak untuk mencegah perubahan dosis tanpa persetujuan medis.',
+                            'Jadwal minum obat disusun oleh Dokter terverifikasi dan ditampilkan hanya-baca bagi Orang Tua serta Anak untuk menjaga keamanan dosis dan terapi.',
                       ),
                       _LegalPoint(
                         heading: 'Jendela Pengingat 15 Menit',
